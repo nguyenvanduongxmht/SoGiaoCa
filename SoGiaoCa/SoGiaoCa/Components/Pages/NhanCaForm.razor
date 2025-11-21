@@ -1,0 +1,251 @@
+﻿@page "/fada"
+@using System.Collections.Generic
+@using MudBlazor.Utilities
+@using static NhanCaForm
+
+
+<MudCard Class="pa-4" Outlined="true">
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudText Typo="Typo.h5" Color="Color.Success">NHẬN CA VÀ PHÂN CÔNG (CA MỚI)</MudText>
+            <MudText Typo="Typo.subtitle2">@NhanCaModel.TenViTri | @NhanCaModel.TenCaNhan</MudText>
+        </CardHeaderContent>
+    </MudCardHeader>
+    <MudCardContent>
+        <MudTabs Elevation="2" Rounded="true" PanelClass="px-4 py-6" @bind-ActivePanelIndex="ActiveTabIndex">
+            
+            @* ################## TAB 1: KIỂM TRA BÀN GIAO & PHẢN HỒI ################## *@
+            <MudTabPanel Text="Kiểm tra Bàn giao">
+                
+                @if (IsHandoverAvailable)
+                {
+                    <MudText Typo="Typo.h6" Class="mb-2">Bàn giao từ Ca: @GiaoCaData.TenCaGiao - Trưởng ca: @GiaoCaData.TenNguoiGiao</MudText>
+                    
+                    @* BÁO CÁO HOẠT ĐỘNG (READ-ONLY) *@
+                    <MudText Typo="Typo.subtitle1" Class="mt-4">1. Hoạt động trong ca trước</MudText>
+                    <MudTextField Value="@GiaoCaData.NoiDungHoatDong" ReadOnly="true" Lines="5" Variant="Variant.Outlined" />
+
+                    @* VẤN ĐỀ TỒN ĐỌNG (READ-ONLY) *@
+                    <MudText Typo="Typo.subtitle1" Class="mt-4 mb-2">2. Vấn đề Tồn đọng (@GiaoCaData.VanDeTonDong.Count vấn đề)</MudText>
+                    
+                    <MudList T="string" Clickable="false">
+                        @foreach (var item in GiaoCaData.VanDeTonDong)
+                        {
+                            <MudListItem T="string" Icon="@Icons.Material.Filled.ErrorOutline" IconColor="@GetSeverityColor(item.MucDoQuanTrong)">
+                                <MudText Typo="Typo.subtitle2">@item.TieuDe</MudText>
+                                <MudText Typo="Typo.body2" Class="mud-text-secondary">@item.MoTaChiTiet</MudText>
+                            </MudListItem>
+                        }
+                    </MudList>
+
+                    @* NÚT HÀNH ĐỘNG *@
+                    <div class="d-flex justify-content-between mt-6">
+                        @if (IsRejecting)
+                        {
+                            <MudTextField @bind-Value="LyDoTraLaiInput" Label="Lý do Trả lại (Bắt buộc)" Lines="2" Required="true" RequiredError="Vui lòng nhập lý do trả lại." Class="mr-4 flex-grow-1" />
+                            <div class="d-flex align-center">
+                                <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="SubmitReject" Class="mr-2">Gửi Trả Lại</MudButton>
+                             
+                                <MudButton Variant="Variant.Outlined" Color="Color.Default" OnClick="() => IsRejecting = false">Hủy</MudButton>
+                            </div>
+                        }
+                        else
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="() => IsRejecting = true" Disabled="@IsAccepted">Trả lại (Yêu cầu Sửa)</MudButton>
+                            <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="AcceptHandover" Disabled="@IsAccepted">
+                                @(IsAccepted ? "ĐÃ NHẬN CA" : "ĐỒNG Ý NHẬN CA")
+                            </MudButton>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body1" Class="text-center">Chưa có giao ca nào đang chờ nhận từ ca trước.</MudText>
+                }
+
+            </MudTabPanel>
+
+            @* ################## TAB 2: QUẢN LÝ VÀ PHÂN CÔNG CA MỚI ################## *@
+            <MudTabPanel Text="Phân công Ca mới" Disabled="@(!IsAccepted)">
+                <MudText Typo="Typo.h6" Class="mb-4">1. Chấm công & Đăng ký Ăn ca</MudText>
+                <MudTable T="NhanSuCaMoiItem" Items="NhanCaModel.DanhSachNhanSu" Dense="true" Hover="true">
+                    <HeaderContent>
+                        <MudTh>Nhân sự</MudTh>
+                        <MudTh>Tình trạng Chấm công</MudTh>
+                        <MudTh>Ăn ca</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Nhân sự">
+                            <MudAvatar Size="Size.Small" Color="Color.Primary" Class="mr-2">@(context.TenNhanSu.Length > 0 ? context.TenNhanSu[0].ToString() : "?")</MudAvatar>
+                            @context.TenNhanSu
+                        </MudTd>
+                        <MudTd DataLabel="Chấm công">
+                            <MudSelect T="string" @bind-Value="@context.TrangThaiChamCong" Dense="true">
+                                <MudSelectItem Value="@("Có mặt")">Có mặt</MudSelectItem>
+                                <MudSelectItem Value="@("Nghỉ phép")">Nghỉ phép</MudSelectItem>
+                                <MudSelectItem Value="@("Nghỉ bù")">Nghỉ bù</MudSelectItem>
+                            </MudSelect>
+                        </MudTd>
+                        <MudTd DataLabel="Ăn ca">
+                            <MudCheckBox T="bool" @bind-Checked="@context.DangKyAnCa" Color="Color.Success" />
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+
+                <MudText Typo="Typo.h6" Class="mt-6 mb-4">2. Giao việc cho nhân sự</MudText>
+                <MudTable T="GiaoViecItem" Items="NhanCaModel.DanhSachGiaoViec" Dense="true" Hover="true">
+                    <HeaderContent>
+                        <MudTh Style="width: 250px;">Người thực hiện</MudTh>
+                        <MudTh>Nội dung giao việc</MudTh>
+                        <MudTh Style="width: 150px;">Deadline</MudTh>
+                        <MudTh Style="width: 50px;"></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Người thực hiện">
+                            @* Tích hợp Autocomplete tại đây *@
+                            <MudSelect T="string" @bind-Value="@context.TenNhanSu" Label="Chọn nhân sự" Dense="true">
+                                @* Các MudSelectItem được load từ API nhân sự *@
+                                <MudSelectItem Value="@("Nguyễn Văn B")">Nguyễn Văn B</MudSelectItem>
+                                <MudSelectItem Value="@("Trần Thị C")">Trần Thị C</MudSelectItem>
+                            </MudSelect>
+                        </MudTd>
+                        <MudTd DataLabel="Nội dung">
+                            @* Tích hợp Voice Input tại đây *@
+                            <MudTextField @bind-Value="@context.NoiDungGiaoViec" Dense="true" Label="Nhập/Nói nội dung" />
+                            <MudButton Variant="Variant.Outlined" Size="Size.Small" Class="mt-1" OnClick="() => OnVoiceInputRequested(context)">🎙️</MudButton>
+                        </MudTd>
+                        <MudTd DataLabel="Deadline">
+                            <MudDatePicker @bind-Date="@context.Deadline" Dense="true" />
+                        </MudTd>
+                        <MudTd>
+                             <MudIconButton Icon="@Icons.Material.Filled.Delete" OnClick="(() => RemoveGiaoViec(context))" Size="Size.Small" />
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+                <MudButton Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.Add" Class="mt-2" OnClick="AddGiaoViec">
+                    Thêm Công việc
+                </MudButton>
+
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Class="mt-6 float-right" OnClick="OnSaveNhanCa">
+                    HOÀN TẤT NHẬN CA & LƯU GIAO VIỆC
+                </MudButton>
+
+            </MudTabPanel>
+
+        </MudTabs>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    private int ActiveTabIndex { get; set; } = 0;
+    private bool IsAccepted { get; set; } = false;
+    private bool IsRejecting { get; set; } = false;
+    private string LyDoTraLaiInput { get; set; } = string.Empty;
+
+    // ViewModels (Giữ nguyên)
+    public class VanDeTonDongViewModel
+    {
+        public string TieuDe { get; set; } = string.Empty;
+        public string MoTaChiTiet { get; set; } = string.Empty;
+        public string MucDoQuanTrong { get; set; } = "Normal";
+    }
+
+    public class GiaoCaViewModel
+    {
+        public int Id { get; set; } = 101;
+        public string TenViTri { get; set; } = "Phân xưởng B (Line 3)";
+        public string TenCaGiao { get; set; } = "Ca 3 (22:00 - 06:00)";
+        public string TenNguoiGiao { get; set; } = "Nguyễn Văn A (Trưởng ca)";
+        public string NoiDungHoatDong { get; set; } = "Hoàn thành 800 sản phẩm. Máy số 5 bị lỗi tạm thời, đã khắc phục xong. Đã kiểm tra vệ sinh khu vực.";
+        public List<VanDeTonDongViewModel> VanDeTonDong { get; set; } = new List<VanDeTonDongViewModel>();
+        public string TrangThaiGiaoCa { get; set; } = "ChoNhanCa";
+    }
+
+    public class GiaoViecItem
+    {
+        public int NguoiThucHienId { get; set; }
+        public string TenNhanSu { get; set; } = "Nguyễn Văn B";
+        public string NoiDungGiaoViec { get; set; } = "Vệ sinh khu vực máy số 5 theo checklist.";
+        public DateTime? Deadline { get; set; } = DateTime.Now.Date.AddDays(1);
+    }
+
+    public class NhanSuCaMoiItem
+    {
+        public int PersonId { get; set; }
+        public string TenNhanSu { get; set; }
+        public string TrangThaiChamCong { get; set; } = "Có mặt";
+        public bool DangKyAnCa { get; set; } = true;
+    }
+
+    public class NhanCaViewModel
+    {
+        public int Id { get; set; } = 1;
+        public string TenViTri { get; set; } = "Phân xưởng B (Line 3)";
+        public string TenCaNhan { get; set; } = "Ca 1 (06:00 - 14:00)";
+        public List<NhanSuCaMoiItem> DanhSachNhanSu { get; set; } = new List<NhanSuCaMoiItem>();
+        public List<GiaoViecItem> DanhSachGiaoViec { get; set; } = new List<GiaoViecItem>();
+    }
+
+    private GiaoCaViewModel GiaoCaData = new GiaoCaViewModel();
+    private NhanCaViewModel NhanCaModel = new NhanCaViewModel();
+    private bool IsHandoverAvailable = false;
+
+    protected override void OnInitialized()
+    {
+        IsHandoverAvailable = GiaoCaData.TrangThaiGiaoCa == "ChoNhanCa";
+
+        GiaoCaData.VanDeTonDong.Add(new VanDeTonDongViewModel { TieuDe = "Cần thay dầu máy số 7", MoTaChiTiet = "Hết dầu bôi trơn, đã báo kỹ thuật nhưng chưa xử lý.", MucDoQuanTrong = "High" });
+        GiaoCaData.VanDeTonDong.Add(new VanDeTonDongViewModel { TieuDe = "Kiểm tra lại hệ thống làm mát", MoTaChiTiet = "Nước làm mát bị rò rỉ nhẹ ở van số 3.", MucDoQuanTrong = "Normal" });
+
+        NhanCaModel.DanhSachNhanSu.Add(new NhanSuCaMoiItem { PersonId = 1, TenNhanSu = "Nguyễn Văn B" });
+        NhanCaModel.DanhSachNhanSu.Add(new NhanSuCaMoiItem { PersonId = 2, TenNhanSu = "Trần Thị C" });
+        NhanCaModel.DanhSachNhanSu.Add(new NhanSuCaMoiItem { PersonId = 3, TenNhanSu = "Lê Văn D", TrangThaiChamCong = "Nghỉ phép", DangKyAnCa = false });
+
+        NhanCaModel.DanhSachGiaoViec.Add(new GiaoViecItem());
+    }
+
+    private Color GetSeverityColor(string level) => level switch
+    {
+        "High" => Color.Error,
+        "Normal" => Color.Warning,
+        _ => Color.Info,
+    };
+
+    private void AddGiaoViec()
+    {
+        NhanCaModel.DanhSachGiaoViec.Add(new GiaoViecItem());
+    }
+
+    private void RemoveGiaoViec(GiaoViecItem item)
+    {
+        NhanCaModel.DanhSachGiaoViec.Remove(item);
+    }
+
+    private async Task AcceptHandover()
+    {
+        GiaoCaData.TrangThaiGiaoCa = "DaNhanCa";
+        IsAccepted = true;
+        ActiveTabIndex = 1;
+        await Task.CompletedTask;
+    }
+
+    private async Task SubmitReject()
+    {
+        if (string.IsNullOrWhiteSpace(LyDoTraLaiInput)) return;
+
+        GiaoCaData.TrangThaiGiaoCa = "YeuCauSua";
+        IsRejecting = false;
+        IsHandoverAvailable = false;
+        await Task.CompletedTask;
+    }
+
+    private async Task OnSaveNhanCa()
+    {
+        await Task.CompletedTask;
+    }
+
+    private void OnVoiceInputRequested(GiaoViecItem item)
+    {
+        // Logic mô phỏng gọi API/Service để bắt đầu lắng nghe giọng nói
+    }
+}

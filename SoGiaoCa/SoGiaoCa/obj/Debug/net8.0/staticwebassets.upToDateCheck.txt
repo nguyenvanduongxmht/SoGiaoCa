@@ -1,7 +1,0 @@
-wwwroot\css\app.css
-wwwroot\favicon.ico
-wwwroot\images\AnhCongTy2.jpg
-wwwroot\images\HtLogo.JPG
-wwwroot\images\LoGoHoangThach.png
-wwwroot\images\trongdong.png
-wwwroot\js\setCookie.js
