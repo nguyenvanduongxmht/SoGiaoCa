@@ -1,0 +1,78 @@
+﻿@* File: Shared/Forms/ViTriCongTacForm.razor *@
+@using SoGiaoCa.Application.DTOs.ViTriCongTac
+@using MudBlazor
+@using SoGiaoCa.Application.Interfaces.Services
+@inject IViTriCongTacService ViTriCongTacService
+@inject ISnackbar Snackbar
+
+<MudForm Model="@Model" @ref="_form" ValidationSuccess="Submit" ValidationFailed="OnValidationFailed">
+    
+    <MudTextField T="string" Label="Tên Vị Trí" @bind-Value="Model.TenViTri" For="@(() => Model.TenViTri)"
+                  Variant="Variant.Outlined" Required="true" Class="mt-3" />
+
+    <MudSelect T="int" Label="Tổ Chức Quản Lý" @bind-Value="Model.ToChucId" For="@(() => Model.ToChucId)"
+               Variant="Variant.Outlined" Required="true" Class="mt-3">
+        <MudSelectItem Value="1">Phân Xưởng A</MudSelectItem>
+        <MudSelectItem Value="2">Phân Xưởng B</MudSelectItem>
+        @* Thêm các MudSelectItem khác nếu bạn có danh sách Tổ Chức thực tế *@
+    </MudSelect>
+
+    <MudTextField T="string" Label="Mô Tả Chi Tiết" @bind-Value="Model.Description" For="@(() => Model.Description)"
+                  Variant="Variant.Outlined" Lines="2" Class="mt-3" />
+
+    <MudCheckBox T="bool" @bind-Checked="Model.IsActive" Label="Đang Hoạt động" Color="Color.Primary" Class="mt-3" />
+</MudForm>
+
+<MudDialogActions Class="mt-4">
+    <MudButton OnClick="Cancel">Hủy</MudButton>
+    <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="@(async () => { Submit(); })" Disabled="@(_isSaving)">
+        @(_isSaving ? "Đang xử lý..." : (Model.Id == 0 ? "Thêm Mới" : "Lưu Thay Đổi"))
+    </MudButton>
+</MudDialogActions>
+
+@code {
+    [Parameter]
+    public ViTriCongTacFormModel Model { get; set; } = new();
+
+    [Parameter]
+    public EventCallback OnSaveSuccess { get; set; } // Không cần truyền model ngược lại
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    private MudForm? _form;
+    private bool _isSaving = false;
+
+    private async Task Submit()
+    {
+        _isSaving = true;
+        try
+        {
+            await ViTriCongTacService.SaveAsync(Model);
+
+            // Thông báo cho component cha và đóng dialog
+            await OnSaveSuccess.InvokeAsync(); 
+
+            Snackbar.Add(Model.Id == 0 
+                ? $"Thêm mới Vị trí **{Model.TenViTri}** thành công!"
+                : $"Cập nhật Vị trí **{Model.TenViTri}** thành công!", 
+                Severity.Success);
+        }
+        catch (InvalidOperationException ex) 
+        {
+             Snackbar.Add($"Thất bại: {ex.Message}", Severity.Warning);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi lưu dữ liệu: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private void OnValidationFailed() => Snackbar.Add("Vui lòng sửa các lỗi hợp lệ trong form.", Severity.Warning);
+
+    private async Task Cancel() => await OnCancel.InvokeAsync();
+}

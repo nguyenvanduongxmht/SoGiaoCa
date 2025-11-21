@@ -1,43 +1,63 @@
 ﻿@using Microsoft.AspNetCore.Components.Authorization
+
 @if (IsDebug)
 {
     <MudNavMenu>
-
-
         @if (render)
         {
-             <MudNavLink  Href="https://devaccount.hoangthach.vn" Match="NavLinkMatch.All" IconColor="@Color.Primary" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
-            <MudNavLink Href="/" Match="NavLinkMatch.All" IconColor="@Color.Primary" Icon="@Icons.Material.Filled.Person">Cá nhân</MudNavLink>
-        
-        }
+            <MudNavLink Href="https://devaccount.hoangthach.vn" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.ChecklistRtl">Nhận ca </MudNavLink>
+            <MudNavLink Href="/quan-ly-giao-viec-ca-truc" Match="NavLinkMatch.All" IconColor="@Color.Primary" Icon="@Icons.Material.Filled.Assignment">Giao việc chấm công</MudNavLink>
+            <MudNavLink Href="/giao-ca-ket-thuc" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.FactCheck">Giao ca </MudNavLink>
+            <MudNavLink Href="/nhiemvu" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.FactCheck">Nhiệm vụ trong ca </MudNavLink>
+            <MudNavLink Href="/cham-cong-toan-xuong" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.FactCheck">Chấm công toàn xưởng </MudNavLink>
 
+            @* ============================================= *@
+            @* THÊM MENU XỔ XUỐNG CHO CÀI ĐẶT/DANH MỤC (DEBUG) *@
+            @* ============================================= *@
+            <MudDivider Class="my-2" />
+            <MudNavGroup Title="Cấu Hình & Danh Mục" Icon="@Icons.Material.Filled.Settings" Expanded="false">
+                <MudNavLink Href="/danh-muc/loai-cong" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Category">Loại Công</MudNavLink>
+                <MudNavLink Href="/danh-muc/vi-tri-cong-tac" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.BusinessCenter">Vị trí Công tác</MudNavLink>
+                <MudNavLink Href="/danh-muc/cau-hinh-ca" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Schedule">Cấu hình Ca</MudNavLink>
+                <MudNavLink Href="/danh-muc/chung" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">Cài đặt Chung</MudNavLink>
+            </MudNavGroup>
+            @* ============================================= *@
+
+        }
     </MudNavMenu>
 }
 else
 {
     <MudNavMenu>
-
-
         @if (render)
         {
-               <MudNavLink Href="https://account.hoangthach.vn" Match="NavLinkMatch.All" IconColor="@Color.Primary" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
-
+            <MudNavLink Href="https://account.hoangthach.vn" Match="NavLinkMatch.All" IconColor="@Color.Primary" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
 
             <AuthorizeView Roles="ORG.Admin">
                 <Authorized>
-                 
-                 
-            <MudNavLink Href="/" Match="NavLinkMatch.All" IconColor="@Color.Primary" Icon="@Icons.Material.Filled.Person">Cá nhân</MudNavLink>
-            
+                    <MudNavLink Href="/" Match="NavLinkMatch.All" IconColor="@Color.Primary" Icon="@Icons.Material.Filled.Person">Cá nhân</MudNavLink>
+
+                    @* ============================================= *@
+                    @* THÊM MENU XỔ XUỐNG CHO CÀI ĐẶT/DANH MỤC (PRODUCTION) *@
+                    @* Bạn có thể điều chỉnh Roles cho mục này nếu cần *@
+                    @* ============================================= *@
+                    <MudDivider Class="my-2" />
+                    <MudNavGroup Title="Cấu Hình & Danh Mục" Icon="@Icons.Material.Filled.Settings" Expanded="false">
+                        <MudNavLink Href="/danh-muc/loai-cong" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Category">Loại Công</MudNavLink>
+                        <MudNavLink Href="/danh-muc/vi-tri-cong-tac" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.BusinessCenter">Vị trí Công tác</MudNavLink>
+                        <MudNavLink Href="/danh-muc/cau-hinh-ca" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Schedule">Cấu hình Ca</MudNavLink>
+                        <MudNavLink Href="/danh-muc/chung" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">Cài đặt Chung</MudNavLink>
+                    </MudNavGroup>
+                    @* ============================================= *@
+
                 </Authorized>
             </AuthorizeView>
-
         }
-
     </MudNavMenu>
 }
 @code {
-
+    // ... (Giữ nguyên phần @code) ...
     private bool IsDebug { get; set; }
     bool render = false;
     public string UserId = "";
@@ -75,5 +95,4 @@ else
         IsDebug = false;
 #endif
     }
-
 }
